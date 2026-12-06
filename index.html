@@ -88,7 +88,7 @@ footer{text-align:center;padding:22px;color:#8e846d;font-size:12px}
   <p class="small">يمكن وضع رابط مباشر للصورة أو الفيديو. رفع الملفات من الهاتف يحتاج تفعيل Firebase Storage وقد يتطلب إعداد فوترة.</p>
   <div class="actions"><button class="btn" type="submit" id="saveShop">حفظ المحل</button><button class="btn secondary close" type="button">إلغاء</button></div>
  </form>
-</div></div>
+onSnapshot,
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -136,10 +136,27 @@ function render(){
   if(isAdmin){const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="تعديل";edit.onclick=()=>openEdit(s);const del=document.createElement("button");del.className="btn danger";del.textContent="حذف";del.onclick=()=>removeShop(s);actions.append(edit,del)}
   body.append(actions);card.append(body);container.append(card);
  });
-}
-async function loadShops(){
- try{const snap=await getDocs(isAdmin?collection(db,"shops"):query(collection(db,"shops"),where("active","==",true)));shops=snap.docs.map(d=>({id:d.id,...d.data()}));status.textContent=isAdmin?"لوحة الإدارة جاهزة — تظهر المحلات النشطة والمخفية.":"الدليل جاهز — اختار القسم أو ابحث عن محل.";render()}
- catch(e){console.error(e);status.textContent="تعذر تحميل المحلات. تأكد من قواعد Firestore والإنترنت.";container.innerHTML='<div class="empty">حدث خطأ في الاتصال بقاعدة البيانات.</div>'}
+let unsubscribeShops = null;
+
+function loadShops() {
+  if (unsubscribeShops) unsubscribeShops();
+
+  const ref = isAdmin
+    ? collection(db, "shops")
+    : query(collection(db, "shops"), where("active", "==", true));
+
+  unsubscribeShops = onSnapshot(ref, snap => {
+    shops = snap.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+
+    status.textContent = "المحلات المتاحة: " + shops.length;
+    render();
+  }, error => {
+    console.error(error);
+    status.textContent = "تعذر الاتصال بقاعدة البيانات.";
+  });
 }
 function modal(id,show=true){$(id).classList.toggle("show",show)}
 document.querySelectorAll(".close").forEach(b=>b.addEventListener("click",()=>{modal("loginModal",false);modal("shopModal",false)}));
