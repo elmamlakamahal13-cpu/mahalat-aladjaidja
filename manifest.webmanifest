@@ -1,0 +1,11 @@
+{
+  "name": "محلات العجائجة",
+  "short_name": "محلات العجائجة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#146c54",
+  "description": "دليل محلات قرية العجائجة"
+}

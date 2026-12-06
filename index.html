@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#146c54">
+  <meta name="description" content="دليل محلات قرية العجائجة، بلدية جبالة، دائرة ندرومة">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>محلات العجائجة</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#f4f7f5;color:#17231e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:linear-gradient(135deg,#125c48,#218568);color:white;padding:28px 18px 24px;border-radius:0 0 25px 25px}
+    h1{margin:0 0 8px;font-size:27px} header p{margin:0;opacity:.9}
+    main{max-width:760px;margin:auto;padding:18px}
+    .search{width:100%;padding:14px 16px;border:1px solid #d5e1da;border-radius:14px;font-size:16px;background:white;margin:5px 0 14px}
+    .hint{font-size:13px;color:#60736a;margin:0 2px 16px}
+    #status{padding:13px;border-radius:12px;background:#e8f2ed;color:#285744;margin-bottom:14px}
+    .card{background:white;border:1px solid #e3ebe6;border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #173c2810}
+    .card h2{font-size:19px;margin:0 0 7px}.meta{color:#60736a;font-size:14px;margin:4px 0}
+    .actions{display:flex;gap:9px;margin-top:14px}.btn{display:inline-block;text-decoration:none;text-align:center;border-radius:11px;padding:11px 16px;font-weight:650}
+    .call{background:#146c54;color:white}.disabled{background:#edf1ee;color:#68776f}
+    footer{text-align:center;color:#75847c;font-size:12px;padding:25px}
+    .empty{text-align:center;padding:28px;color:#61736a}
+  </style>
+</head>
+<body>
+<header>
+  <h1>محلات العجائجة</h1>
+  <p>دليلك إلى محلات قرية العجائجة · بلدية جبالة · دائرة ندرومة</p>
+</header>
+<main>
+  <input id="search" class="search" type="search" placeholder="ابحث عن محل أو نشاط..." aria-label="البحث">
+  <p class="hint">اضغط على زر الاتصال للتواصل مباشرة مع المحل.</p>
+  <div id="status">جارٍ الاتصال بقاعدة البيانات...</div>
+  <section id="shops"></section>
+</main>
+<footer>محلات العجائجة</footer>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCSdv6Cz1PcKt0p8V80RowrJigw2UmLreg",
+    authDomain: "mahalat-aladjaidja.firebaseapp.com",
+    projectId: "mahalat-aladjaidja",
+    storageBucket: "mahalat-aladjaidja.firebasestorage.app",
+    messagingSenderId: "904103089537",
+    appId: "1:904103089537:web:908443ee4cdafe84598480",
+    measurementId: "G-D7QY0D1S6D"
+  };
+
+  const statusBox = document.getElementById("status");
+  const container = document.getElementById("shops");
+  const search = document.getElementById("search");
+  let allShops = [];
+
+  function render(items) {
+    container.innerHTML = "";
+    if (!items.length) {
+      container.innerHTML = '<div class="empty">لا توجد محلات مطابقة حالياً.</div>';
+      return;
+    }
+    for (const shop of items) {
+      const card = document.createElement("article");
+      card.className = "card";
+      const name = document.createElement("h2");
+      name.textContent = shop.name || "محل بدون اسم";
+      const category = document.createElement("p");
+      category.className = "meta";
+      category.textContent = "النشاط: " + (shop.category || "غير محدد");
+      const area = document.createElement("p");
+      area.className = "meta";
+      area.textContent = "الموقع: " + (shop.area || "قرية العجائجة");
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      if (shop.phone) {
+        const call = document.createElement("a");
+        call.className = "btn call";
+        call.href = "tel:" + String(shop.phone).replace(/[^\d+]/g, "");
+        call.textContent = "اتصل بالمحل";
+        actions.append(call);
+      } else {
+        const noPhone = document.createElement("span");
+        noPhone.className = "btn disabled";
+        noPhone.textContent = "رقم الهاتف غير متوفر";
+        actions.append(noPhone);
+      }
+      card.append(name, category, area, actions);
+      container.append(card);
+    }
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const q = query(collection(db, "shops"), where("active", "==", true));
+    const snapshot = await getDocs(q);
+    allShops = snapshot.docs.map(d => ({id:d.id, ...d.data()}));
+    statusBox.textContent = "المحلات المتاحة: " + allShops.length;
+    render(allShops);
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent = "تعذر تحميل المحلات. تحقق من اتصال الإنترنت وقواعد Firestore.";
+    container.innerHTML = '<div class="empty">لم نتمكن من الاتصال بقاعدة البيانات حالياً.</div>';
+  }
+
+  search.addEventListener("input", () => {
+    const term = search.value.trim().toLowerCase();
+    render(allShops.filter(s => [s.name,s.category,s.area].some(v => String(v || "").toLowerCase().includes(term))));
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+  }
+</script>
+</body>
+</html>
