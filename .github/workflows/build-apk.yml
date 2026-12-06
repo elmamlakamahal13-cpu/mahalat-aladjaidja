@@ -36,14 +36,16 @@ jobs:
           cp index.html www/index.html
           echo '{"appId":"dz.mahalat.aladjaidja","appName":"محلات العجائجة","webDir":"www"}' > capacitor.config.json
 
-      - name: Build APK
+            - name: Build APK
         run: |
           npx cap add android
           npx cap sync android
+
+          echo "configurations.configureEach { resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22', 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22' }" >> android/build.gradle
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
