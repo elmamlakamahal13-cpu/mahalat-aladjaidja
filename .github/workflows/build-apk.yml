@@ -1,21 +1,17 @@
 name: Build Android APK
-
 on:
 workflow_dispatch:
 push:
 branches:
 - main
-
 permissions:
 contents: read
-
 jobs:
 build:
 runs-on: ubuntu-latest
 steps:
 - name: Checkout
 uses: actions/checkout@v4
-
   - name: Setup Node
     uses: actions/setup-node@v4
     with:
@@ -26,7 +22,6 @@ uses: actions/checkout@v4
     with:
       distribution: temurin
       java-version: 21
-
   - name: Prepare project
     run: |
       npm init -y
@@ -34,7 +29,6 @@ uses: actions/checkout@v4
       mkdir -p www
       cp index.html www/index.html
       echo '{"appId":"dz.mahalat.aladjaidja","appName":"محلات العجائجة","webDir":"www"}' > capacitor.config.json
-
   - name: Build APK
     run: |
       npx cap add android
@@ -42,7 +36,6 @@ uses: actions/checkout@v4
       cd android
       chmod +x gradlew
       ./gradlew assembleDebug
-
   - name: Upload APK
     uses: actions/upload-artifact@v4
     with:
