@@ -1,670 +1,454 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
-<title>محلات العجائجة</title>
+<meta name="description" content="محلات العجائجة - دليل محلات قرية العجائجة">
 <link rel="manifest" href="./manifest.webmanifest">
-
+<title>محلات العجائجة</title>
 <style>
-:root {
---gold:#d7b45a;
---gold2:#f3dc91;
---bg:#090909;
---panel:#171717;
---line:#40351d;
-}
+:root{--gold:#d7b45a;--gold2:#f3dc91;--bg:#090909;--panel:#171717;--line:#40351d}
 *{box-sizing:border-box}
-body{
-margin:0;background:radial-gradient(circle at top,#292112,#090909 65%);
-color:#fff;font-family:system-ui,sans-serif
-}
-header{
-text-align:center;padding:30px 15px;
-background:linear-gradient(135deg,#090909,#29200e);
-border-bottom:1px solid var(--gold)
-}
-.logo{
-width:75px;height:75px;margin:auto auto 12px;
-border:2px solid var(--gold);border-radius:22px;
-display:grid;place-items:center;font-size:35px;color:var(--gold)
-}
+body{margin:0;background:radial-gradient(circle at top,#292112,#090909 65%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#090909,#29200e);border-bottom:1px solid var(--gold)}
+.logo{width:75px;height:75px;margin:0 auto 12px;border:2px solid var(--gold);border-radius:22px;display:grid;place-items:center;font-size:35px;color:var(--gold);box-shadow:0 0 25px #d7b45a22}
 h1{color:var(--gold2);margin:0;font-size:29px}
 header p{color:#c9bea4;line-height:1.9;font-size:13px}
-main{max-width:950px;margin:auto;padding:18px 14px}
-.pill{
-display:inline-block;border:1px solid var(--line);
-padding:9px 13px;border-radius:25px;color:var(--gold2);
-font-size:12px;margin-bottom:12px
-}
-input,select,textarea{
-width:100%;padding:13px;border-radius:12px;
-border:1px solid #514326;background:#101010;color:white;
-font:inherit;margin:5px 0
-}
+main{max-width:1000px;margin:auto;padding:18px 14px 36px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;border:1px solid var(--line);padding:9px 13px;border-radius:25px;color:var(--gold2);font-size:12px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #514326;background:#101010;color:white;font:inherit;margin:5px 0}
 input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
-.categories{
-display:grid;grid-template-columns:repeat(2,1fr);
-gap:9px;margin:17px 0
-}
-.cat{
-padding:15px 5px;border-radius:13px;
-background:#171717;color:var(--gold2);
-border:1px solid var(--line);cursor:pointer
-}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:17px 0}
+.cat{padding:15px 5px;border-radius:13px;background:#171717;color:var(--gold2);border:1px solid var(--line);cursor:pointer;font:inherit}
 .cat.active{background:#493719;border-color:var(--gold)}
-#status{
-background:#17140e;color:var(--gold2);
-border:1px solid var(--line);padding:13px;
-border-radius:12px;margin:12px 0
-}
-.grid{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-gap:14px
-}
-.card{
-background:#171717;border:1px solid var(--line);
-border-radius:17px;overflow:hidden
-}
-.cover{width:100%;height:165px;object-fit:cover}
+#status{background:#17140e;color:var(--gold2);border:1px solid var(--line);padding:13px;border-radius:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:#171717;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 8px 24px #0006}
+.cover{width:100%;height:175px;object-fit:cover;display:block;background:#211d14}
 .cardbody{padding:15px}
 .card h2{color:var(--gold2);margin:0 0 10px}
 .meta{color:#c0b8a6;font-size:13px;line-height:1.8}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.btn{
-background:linear-gradient(135deg,#e4c36b,#a9812e);
-color:#17120a;border:0;border-radius:10px;
-padding:11px 15px;font-weight:bold;cursor:pointer;
-text-decoration:none;font-size:13px
-}
+.btn{background:linear-gradient(135deg,#e4c36b,#a9812e);color:#17120a;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px}
 .secondary{background:#292316;color:var(--gold2);border:1px solid var(--gold)}
-.danger{background:#541d1d;color:white}
+.danger{background:#541d1d;color:white;border:1px solid #8a3838}
 .adminbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.empty{text-align:center;padding:30px;color:#c9b77e}
-.modal{
-position:fixed;inset:0;background:#000d;
-display:none;align-items:center;justify-content:center;
-padding:12px;z-index:10
-}
+.empty{text-align:center;padding:30px;color:#c9b77e;border:1px dashed var(--line);border-radius:14px}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:12px;z-index:10;overflow:auto}
 .modal.show{display:flex}
-.box{
-width:100%;max-width:550px;max-height:94vh;
-overflow:auto;background:#171717;
-border:1px solid var(--gold);border-radius:18px;padding:18px
-}
-.box h2{color:var(--gold2)}
+.box{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:#171717;border:1px solid var(--gold);border-radius:18px;padding:18px}
+.box h2{color:var(--gold2);margin-top:0}
 .field{margin:10px 0}
-.field label{color:#e6d39e;font-size:13px}
+.field label{display:block;color:#e6d39e;font-size:13px;margin-bottom:5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .small{font-size:12px;color:#aaa;line-height:1.8}
-footer{text-align:center;color:#99885e;padding:25px;font-size:12px}
+.preview{display:none;max-width:100%;max-height:190px;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.progress{height:8px;background:#302a1b;border-radius:20px;overflow:hidden;margin-top:8px;display:none}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a9812e,#f3dc91);transition:width .2s}
 [hidden]{display:none!important}
-@media(max-width:480px){.row{grid-template-columns:1fr}}
+@media(max-width:480px){.row{grid-template-columns:1fr}h1{font-size:25px}}
 </style>
 </head>
-
 <body>
-
 <header>
-<div class="logo">✦</div>
-<h1>محلات العجائجة</h1>
-<p>
-دليلك إلى محلات قرية العجائجة<br>
-بلدية جبالة · دائرة ندرومة · تلمسان
-</p>
+  <div class="logo">✦</div>
+  <h1>محلات العجائجة</h1>
+  <p>دليلك إلى محلات قرية العجائجة<br>بلدية جبالة · دائرة ندرومة · تلمسان</p>
 </header>
 
 <main>
-
-<div class="pill">✦ كل محلات منطقتك في مكان واحد</div>
-
-<input id="search" type="search" placeholder="ابحث عن محل أو نشاط...">
-
-<div class="categories" id="categories"></div>
-
-<div id="status">جار الاتصال بقاعدة البيانات...</div>
-
-<div class="adminbar">
-<button class="btn secondary" id="loginBtn">دخول المدير</button>
-<button class="btn" id="addBtn" hidden>＋ إضافة محل</button>
-<button class="btn secondary" id="logoutBtn" hidden>خروج المدير</button>
-</div>
-
-<section id="shops" class="grid"></section>
-
+  <div class="topline">
+    <span class="pill">✦ كل محلات منطقتك في مكان واحد</span>
+    <span class="pill" id="count">جارٍ التحميل…</span>
+  </div>
+  <input id="search" type="search" placeholder="ابحث عن محل أو نشاط..." aria-label="البحث">
+  <div class="categories" id="categories"></div>
+  <div id="status">جارٍ الاتصال بقاعدة البيانات...</div>
+  <div class="adminbar">
+    <button class="btn secondary" id="loginBtn">دخول المدير</button>
+    <button class="btn" id="addBtn" hidden>＋ إضافة محل</button>
+    <button class="btn secondary" id="logoutBtn" hidden>خروج المدير</button>
+  </div>
+  <section id="shops" class="grid"></section>
 </main>
-
-<footer>محلات العجائجة © 2026</footer>
-
-<!-- تسجيل الدخول -->
+<footer style="text-align:center;color:#99885e;padding:25px;font-size:12px">محلات العجائجة © 2026</footer>
 
 <div class="modal" id="loginModal">
-<div class="box">
-<h2>دخول المدير</h2>
-
-<div class="field">
-<label>البريد الإلكتروني</label>
-<input id="email" type="email">
+  <div class="box">
+    <h2>دخول المدير</h2>
+    <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
+    <div class="actions"><button class="btn" id="doLogin">دخول</button><button class="btn secondary close" type="button">إلغاء</button></div>
+    <p class="small">الدخول بحساب المدير المسجل في Firebase.</p>
+  </div>
 </div>
-
-<div class="field">
-<label>كلمة المرور</label>
-<input id="password" type="password">
-</div>
-
-<div class="actions">
-<button class="btn" id="doLogin">دخول</button>
-<button class="btn secondary close">إلغاء</button>
-</div>
-<p class="small">الدخول بحساب المدير المسجل في Firebase.</p>
-</div>
-</div>
-
-<!-- إضافة وتعديل المحلات -->
 
 <div class="modal" id="shopModal">
-<div class="box">
+  <div class="box">
+    <h2 id="formTitle">إضافة محل جديد</h2>
+    <form id="shopForm">
+      <input type="hidden" id="shopId">
+      <div class="field"><label for="shopName">اسم المحل *</label><input id="shopName" required maxlength="80"></div>
+      <div class="row">
+        <div class="field"><label for="shopCategory">القسم *</label><select id="shopCategory" required></select></div>
+        <div class="field"><label for="shopPhone">رقم الهاتف</label><input id="shopPhone" inputmode="tel" placeholder="06..."></div>
+      </div>
+      <div class="field"><label for="shopArea">العنوان</label><input id="shopArea" value="قرية العجائجة"></div>
+      <div class="field"><label for="shopDescription">وصف المحل</label><textarea id="shopDescription" rows="3"></textarea></div>
 
-<h2 id="formTitle">إضافة محل جديد</h2>
+      <div class="field">
+        <label for="shopImageFile">صورة المحل من معرض الهاتف أو الكاميرا</label>
+        <input id="shopImageFile" type="file" accept="image/*">
+        <img id="imagePreview" class="preview" alt="معاينة الصورة">
+        <div class="progress" id="imageProgress"><span></span></div>
+        <p class="small">اختر صورة من الهاتف. سيتم رفعها تلقائياً عند حفظ المحل.</p>
+      </div>
 
-<form id="shopForm">
+      <div class="field">
+        <label for="shopVideoFile">فيديو المنتجات (اختياري)</label>
+        <input id="shopVideoFile" type="file" accept="video/*">
+        <div class="progress" id="videoProgress"><span></span></div>
+        <p class="small">الفيديو يرفع إلى Cloudinary أيضاً، حسب حدود الخطة المجانية.</p>
+      </div>
 
-<input type="hidden" id="shopId">
-
-<div class="field">
-<label>اسم المحل *</label>
-<input id="shopName" required maxlength="80">
-</div>
-
-<div class="row">
-
-<div class="field">
-<label>القسم *</label>
-<select id="shopCategory" required></select>
-</div>
-
-<div class="field">
-<label>رقم الهاتف</label>
-<input id="shopPhone" inputmode="tel">
-</div>
-
-</div>
-
-<div class="field">
-<label>العنوان</label>
-<input id="shopArea" value="قرية العجائجة">
-</div>
-
-<div class="field">
-<label>وصف المحل</label>
-<textarea id="shopDescription" rows="3"></textarea>
-</div>
-
-<div class="field">
-<label>رابط صورة المحل</label>
-<input id="shopImage" type="url" placeholder="https://...">
-</div>
-
-<div class="field">
-<label>رابط فيديو المنتجات</label>
-<input id="shopVideo" type="url" placeholder="https://...">
-</div>
-
-<div class="field">
-<label>
-<input id="shopActive" type="checkbox" checked style="width:auto">
-المحل ظاهر للزوار
-</label>
-</div>
-
-<p class="small">
-أدخل رابط الصورة المباشر الذي ينتهي بامتداد صورة مثل jpg أو png.
-رفع الصور مباشرة من الهاتف يحتاج خدمة تخزين منفصلة.
-</p>
-
-<div class="actions">
-<button class="btn" type="submit">حفظ المحل</button>
-<button class="btn secondary close" type="button">إلغاء</button>
-</div>
-
-</form>
-</div>
+      <div class="field"><label for="shopImage">أو رابط صورة موجودة (اختياري)</label><input id="shopImage" type="url" placeholder="https://..."></div>
+      <div class="field"><label for="shopVideo">أو رابط فيديو موجود (اختياري)</label><input id="shopVideo" type="url" placeholder="https://..."></div>
+      <div class="field"><label><input id="shopActive" type="checkbox" checked style="width:auto"> المحل ظاهر للزوار</label></div>
+      <div class="actions">
+        <button class="btn" type="submit" id="saveShop">حفظ المحل</button>
+        <button class="btn secondary close" type="button">إلغاء</button>
+      </div>
+      <p class="small" id="uploadNote">رفع الملفات يحتاج اتصالاً بالإنترنت.</p>
+    </form>
+  </div>
 </div>
 
 <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,collection,query,where,onSnapshot,addDoc,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
-getFirestore,collection,query,where,onSnapshot,
-addDoc,doc,updateDoc,deleteDoc,serverTimestamp
-}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-import {
-getAuth,onAuthStateChanged,
-signInWithEmailAndPassword,signOut
-}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-
-const firebaseConfig={
-apiKey:"AIzaSyCSdv6Cz1PcKt0p8V80RowrJigw2UmLreg",
-authDomain:"mahalat-aladjaidja.firebaseapp.com",
-projectId:"mahalat-aladjaidja",
-storageBucket:"mahalat-aladjaidja.firebasestorage.app",
-messagingSenderId:"904103089537",
-appId:"1:904103089537:web:908443ee4cdafe84598480",
-measurementId:"G-D7QY0D1S6D"
+const firebaseConfig = {
+  apiKey: "AIzaSyCSdv6Cz1PcKt0p8V80RowrJigw2UmLreg",
+  authDomain: "mahalat-aladjaidja.firebaseapp.com",
+  projectId: "mahalat-aladjaidja",
+  storageBucket: "mahalat-aladjaidja.firebasestorage.app",
+  messagingSenderId: "904103089537",
+  appId: "1:904103089537:web:908443ee4cdafe84598480",
+  measurementId: "G-D7QY0D1S6D"
 };
 
-const ADMIN_UID="9peyck1o9lhdvJJfvyyITNRiKW22";
+const CLOUD_NAME = "jjbqfz0s";
+const UPLOAD_PRESET = "mahalat_upload";
+const ADMIN_UID = "9peyck1o9lhdvJJfvyyITNRiKW22";
+const categories = ["الكل","أجهزة إلكترونية","خضر وفواكه","صيدليات","خدمات مختلفة","مواد غذائية","ملابس وأحذية","مطاعم ومقاهي","حلاقة وتجميل","مواد البناء"];
 
-const categories=[
-"الكل",
-"أجهزة إلكترونية",
-"خضر وفواكه",
-"صيدليات",
-"خدمات مختلفة",
-"مواد غذائية",
-"ملابس وأحذية",
-"مطاعم ومقاهي",
-"حلاقة وتجميل",
-"مواد البناء"
-];
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
 
-const app=initializeApp(firebaseConfig);
-const db=getFirestore(app);
-const auth=getAuth(app);
+let shops = [];
+let selected = "الكل";
+let isAdmin = false;
+let unsubscribeShops = null;
+let editingShop = null;
 
-const $=id=>document.getElementById(id);
+const statusBox = $("status");
+const container = $("shops");
 
-let shops=[];
-let selected="الكل";
-let isAdmin=false;
-let unsubscribeShops=null;
-
-const status=$("status");
-const container=$("shops");
-
-
-/* الأقسام */
-
-$("categories").innerHTML=categories.map((c,i)=>`
-<button class="cat ${i===0?"active":""}" data-cat="${c}">
-${c==="الكل"?"✦ كل الأقسام":c}
-</button>
-`).join("");
-
-$("shopCategory").innerHTML=categories.slice(1).map(c=>
-`<option value="${c}">${c}</option>`
+$("categories").innerHTML = categories.map((c,i) =>
+  `<button type="button" class="cat ${i===0?"active":""}" data-cat="${c}">${c==="الكل"?"✦ كل الأقسام":c}</button>`
 ).join("");
+$("shopCategory").innerHTML = categories.slice(1).map(c => `<option value="${c}">${c}</option>`).join("");
 
-$("categories").addEventListener("click",e=>{
-const b=e.target.closest("[data-cat]");
-if(!b)return;
-
-selected=b.dataset.cat;
-
-document.querySelectorAll(".cat").forEach(x=>
-x.classList.toggle("active",x===b)
-);
-
-render();
+$("categories").addEventListener("click", e => {
+  const button = e.target.closest("[data-cat]");
+  if (!button) return;
+  selected = button.dataset.cat;
+  document.querySelectorAll(".cat").forEach(x => x.classList.toggle("active", x === button));
+  render();
 });
 
-
-/* التحقق من الروابط */
-
-function safeUrl(value){
-try{
-const u=new URL(value);
-return ["http:","https:"].includes(u.protocol)?u.href:"";
-}catch{
-return "";
-}
+function safeUrl(value) {
+  try {
+    const u = new URL(value);
+    return ["http:","https:"].includes(u.protocol) ? u.href : "";
+  } catch { return ""; }
 }
 
+function render() {
+  const term = $("search").value.trim().toLowerCase();
+  const list = shops.filter(s =>
+    (isAdmin || s.active === true) &&
+    (selected === "الكل" || s.category === selected) &&
+    [s.name,s.category,s.area,s.description].some(v => String(v || "").toLowerCase().includes(term))
+  );
 
-/* عرض المحلات */
+  $("count").textContent = `المحلات المتاحة: ${list.length}`;
+  container.innerHTML = "";
+  if (!list.length) {
+    container.innerHTML = '<div class="empty">لا توجد محلات في هذا القسم حالياً.</div>';
+    return;
+  }
 
-function render(){
+  list.forEach(s => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const imageUrl = safeUrl(s.image);
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.className = "cover";
+      image.src = imageUrl;
+      image.alt = s.name || "صورة المحل";
+      image.loading = "lazy";
+      image.onerror = () => image.remove();
+      card.append(image);
+    }
 
-const term=$("search").value.trim().toLowerCase();
+    const body = document.createElement("div");
+    body.className = "cardbody";
+    const title = document.createElement("h2");
+    title.textContent = s.name || "محل بدون اسم";
+    const category = document.createElement("p");
+    category.className = "meta";
+    category.textContent = "✦ " + (s.category || "غير محدد");
+    const area = document.createElement("p");
+    area.className = "meta";
+    area.textContent = "⌖ " + (s.area || "قرية العجائجة");
+    body.append(title, category, area);
 
-const list=shops.filter(s=>
-(isAdmin||s.active===true)&&
-(selected==="الكل"||s.category===selected)&&
-[s.name,s.category,s.area,s.description].some(v=>
-String(v||"").toLowerCase().includes(term)
-)
-);
+    if (s.description) {
+      const description = document.createElement("p");
+      description.className = "meta";
+      description.textContent = s.description;
+      body.append(description);
+    }
 
-container.innerHTML="";
-
-$("count")?.remove();
-
-if(!list.length){
-container.innerHTML='<div class="empty">لا توجد محلات في هذا القسم حالياً.</div>';
-}else{
-
-list.forEach(s=>{
-
-const card=document.createElement("article");
-card.className="card";
-
-const img=safeUrl(s.image);
-
-if(img){
-const image=document.createElement("img");
-image.className="cover";
-image.src=img;
-image.alt=s.name||"صورة المحل";
-image.loading="lazy";
-image.onerror=()=>image.remove();
-card.append(image);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    if (s.phone) {
+      const call = document.createElement("a");
+      call.className = "btn";
+      call.href = "tel:" + String(s.phone).replace(/[^\d+]/g, "");
+      call.textContent = "☎ اتصل بالمحل";
+      actions.append(call);
+    }
+    const videoUrl = safeUrl(s.video);
+    if (videoUrl) {
+      const video = document.createElement("a");
+      video.className = "btn secondary";
+      video.href = videoUrl;
+      video.target = "_blank";
+      video.rel = "noopener";
+      video.textContent = "▶ مشاهدة الفيديو";
+      actions.append(video);
+    }
+    if (isAdmin) {
+      const edit = document.createElement("button");
+      edit.className = "btn secondary";
+      edit.textContent = "تعديل";
+      edit.onclick = () => openEdit(s);
+      const remove = document.createElement("button");
+      remove.className = "btn danger";
+      remove.textContent = "حذف";
+      remove.onclick = () => removeShop(s);
+      actions.append(edit, remove);
+    }
+    body.append(actions);
+    card.append(body);
+    container.append(card);
+  });
 }
 
-const body=document.createElement("div");
-body.className="cardbody";
+function loadShops() {
+  if (unsubscribeShops) unsubscribeShops();
+  const ref = isAdmin
+    ? collection(db, "shops")
+    : query(collection(db, "shops"), where("active", "==", true));
 
-const title=document.createElement("h2");
-title.textContent=s.name||"محل بدون اسم";
-
-const category=document.createElement("p");
-category.className="meta";
-category.textContent="✦ "+(s.category||"غير محدد");
-
-const area=document.createElement("p");
-area.className="meta";
-area.textContent="⌖ "+(s.area||"قرية العجائجة");
-
-body.append(title,category,area);
-
-if(s.description){
-const d=document.createElement("p");
-d.className="meta";
-d.textContent=s.description;
-body.append(d);
+  unsubscribeShops = onSnapshot(ref, snapshot => {
+    shops = snapshot.docs.map(d => ({id:d.id, ...d.data()}));
+    statusBox.textContent = "المحلات المتاحة: " + shops.filter(s => isAdmin || s.active === true).length;
+    render();
+  }, error => {
+    console.error(error);
+    statusBox.textContent = "تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وقواعد Firestore.";
+  });
 }
 
-const actions=document.createElement("div");
-actions.className="actions";
-
-if(s.phone){
-const call=document.createElement("a");
-call.className="btn";
-call.href="tel:"+String(s.phone).replace(/[^\d+]/g,"");
-call.textContent="☎ اتصل بالمحل";
-actions.append(call);
-}
-
-if(safeUrl(s.video)){
-const video=document.createElement("a");
-video.className="btn secondary";
-video.href=safeUrl(s.video);
-video.target="_blank";
-video.rel="noopener";
-video.textContent="▶ مشاهدة الفيديو";
-actions.append(video);
-}
-
-if(isAdmin){
-
-const edit=document.createElement("button");
-edit.className="btn secondary";
-edit.textContent="تعديل";
-edit.onclick=()=>openEdit(s);
-
-const del=document.createElement("button");
-del.className="btn danger";
-del.textContent="حذف";
-del.onclick=()=>removeShop(s);
-
-actions.append(edit,del);
-}
-
-body.append(actions);
-card.append(body);
-container.append(card);
-
-});
-}
-
-$("count")?.remove();
-status.textContent="المحلات المتاحة: "+list.length;
-
-}
-
-
-/* التحديث الفوري من Firebase */
-
-function loadShops(){
-
-if(unsubscribeShops){
-unsubscribeShops();
-unsubscribeShops=null;
-}
-
-const ref=isAdmin
-?collection(db,"shops")
-:query(collection(db,"shops"),where("active","==",true));
-
-unsubscribeShops=onSnapshot(ref,snapshot=>{
-
-shops=snapshot.docs.map(d=>({
-id:d.id,
-...d.data()
+function showModal(id, show=true) { $(id).classList.toggle("show", show); }
+document.querySelectorAll(".close").forEach(button => button.addEventListener("click", () => {
+  showModal("loginModal", false);
+  showModal("shopModal", false);
 }));
 
-status.textContent="المحلات المتاحة: "+shops.length;
-render();
+$("loginBtn").onclick = () => showModal("loginModal");
+$("doLogin").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    showModal("loginModal", false);
+    $("password").value = "";
+  } catch (error) {
+    console.error(error);
+    alert("فشل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.");
+  }
+};
+$("logoutBtn").onclick = () => signOut(auth);
 
-},error=>{
-
-console.error(error);
-status.textContent="تعذر الاتصال بقاعدة البيانات. تحقق من قواعد Firestore.";
-
+onAuthStateChanged(auth, user => {
+  isAdmin = !!user && user.uid === ADMIN_UID;
+  $("addBtn").hidden = !isAdmin;
+  $("logoutBtn").hidden = !isAdmin;
+  $("loginBtn").hidden = isAdmin;
+  loadShops();
 });
 
+function resetFileInputs() {
+  $("shopImageFile").value = "";
+  $("shopVideoFile").value = "";
+  $("imagePreview").src = "";
+  $("imagePreview").style.display = "none";
+  ["imageProgress","videoProgress"].forEach(id => {
+    $(id).style.display = "none";
+    $(id).firstElementChild.style.width = "0%";
+  });
 }
-
-
-/* النوافذ */
-
-function modal(id,show=true){
-$(id).classList.toggle("show",show);
-}
-
-document.querySelectorAll(".close").forEach(b=>{
-b.onclick=()=>{
-modal("loginModal",false);
-modal("shopModal",false);
-};
+$("shopImageFile").addEventListener("change", () => {
+  const file = $("shopImageFile").files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { alert("اختر ملف صورة."); $("shopImageFile").value=""; return; }
+  $("imagePreview").src = URL.createObjectURL(file);
+  $("imagePreview").style.display = "block";
 });
-
-
-/* تسجيل المدير */
-
-$("loginBtn").onclick=()=>modal("loginModal");
-
-$("doLogin").onclick=async()=>{
-
-try{
-
-await signInWithEmailAndPassword(
-auth,
-$("email").value.trim(),
-$("password").value
-);
-
-modal("loginModal",false);
-$("password").value="";
-
-}catch(error){
-
-console.error(error);
-alert("فشل الدخول. تحقق من البريد وكلمة المرور.");
-
-}
-
+$("addBtn").onclick = () => {
+  $("shopForm").reset();
+  $("shopId").value = "";
+  $("shopArea").value = "قرية العجائجة";
+  $("shopActive").checked = true;
+  $("formTitle").textContent = "إضافة محل جديد";
+  resetFileInputs();
+  showModal("shopModal");
 };
 
-$("logoutBtn").onclick=()=>signOut(auth);
+function openEdit(s) {
+  $("shopForm").reset();
+  $("shopId").value = s.id;
+  $("shopName").value = s.name || "";
+  $("shopCategory").value = s.category || categories[1];
+  $("shopPhone").value = s.phone || "";
+  $("shopArea").value = s.area || "قرية العجائجة";
+  $("shopDescription").value = s.description || "";
+  $("shopImage").value = s.image || "";
+  $("shopVideo").value = s.video || "";
+  $("shopActive").checked = s.active === true;
+  $("formTitle").textContent = "تعديل بيانات المحل";
+  resetFileInputs();
+  showModal("shopModal");
+}
 
+async function uploadToCloudinary(file, resourceType, progressId) {
+  if (!file) return "";
+  const maxBytes = resourceType === "image" ? 10 * 1024 * 1024 : 50 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error(resourceType === "image" ? "حجم الصورة أكبر من 10 MB." : "حجم الفيديو أكبر من 50 MB.");
+  }
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", UPLOAD_PRESET);
+  formData.append("folder", "mahalat-aladjaidja");
 
-/* مراقبة تسجيل الدخول */
+  const progress = $(progressId);
+  progress.style.display = "block";
+  return await new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint);
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) {
+        progress.firstElementChild.style.width = Math.round(event.loaded / event.total * 100) + "%";
+      }
+    };
+    xhr.onload = () => {
+      let result = {};
+      try { result = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && result.secure_url) {
+        progress.firstElementChild.style.width = "100%";
+        resolve(result.secure_url);
+      } else {
+        console.error("Cloudinary upload error:", result);
+        reject(new Error(result.error?.message || "فشل رفع الملف إلى Cloudinary. تأكد من إعداد Unsigned Upload Preset."));
+      }
+    };
+    xhr.onerror = () => reject(new Error("تعذر الاتصال بخدمة رفع الملفات. تحقق من الإنترنت."));
+    xhr.send(formData);
+  });
+}
 
-onAuthStateChanged(auth,user=>{
+$("shopForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!isAdmin) { alert("هذه الخاصية للمدير فقط."); return; }
 
-isAdmin=!!user&&user.uid===ADMIN_UID;
+  const saveButton = $("saveShop");
+  saveButton.disabled = true;
+  saveButton.textContent = "جارٍ الحفظ والرفع...";
+  try {
+    let imageUrl = safeUrl($("shopImage").value);
+    let videoUrl = safeUrl($("shopVideo").value);
 
-$("addBtn").hidden=!isAdmin;
-$("logoutBtn").hidden=!isAdmin;
-$("loginBtn").hidden=isAdmin;
+    const imageFile = $("shopImageFile").files[0];
+    const videoFile = $("shopVideoFile").files[0];
 
-loadShops();
+    if (imageFile) imageUrl = await uploadToCloudinary(imageFile, "image", "imageProgress");
+    if (videoFile) videoUrl = await uploadToCloudinary(videoFile, "video", "videoProgress");
 
-});
+    const data = {
+      name: $("shopName").value.trim(),
+      category: $("shopCategory").value,
+      phone: $("shopPhone").value.trim(),
+      area: $("shopArea").value.trim() || "قرية العجائجة",
+      description: $("shopDescription").value.trim(),
+      image: imageUrl,
+      video: videoUrl,
+      active: $("shopActive").checked,
+      updatedAt: serverTimestamp()
+    };
 
-
-/* إضافة محل */
-
-$("addBtn").onclick=()=>{
-
-$("shopForm").reset();
-$("shopId").value="";
-$("shopArea").value="قرية العجائجة";
-$("shopActive").checked=true;
-
-$("formTitle").textContent="إضافة محل جديد";
-
-modal("shopModal");
-
+    const id = $("shopId").value;
+    if (id) {
+      await updateDoc(doc(db, "shops", id), data);
+    } else {
+      await addDoc(collection(db, "shops"), {...data, createdAt: serverTimestamp()});
+    }
+    showModal("shopModal", false);
+    resetFileInputs();
+    alert("تم حفظ المحل بنجاح. ستظهر التغييرات عند جميع المستخدمين.");
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "تعذر الحفظ. تحقق من الإنترنت وصلاحيات المدير.");
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "حفظ المحل";
+  }
 };
 
-
-/* تعديل محل */
-
-function openEdit(s){
-
-$("shopForm").reset();
-
-$("shopId").value=s.id;
-$("shopName").value=s.name||"";
-$("shopCategory").value=s.category||categories[1];
-$("shopPhone").value=s.phone||"";
-$("shopArea").value=s.area||"قرية العجائجة";
-$("shopDescription").value=s.description||"";
-$("shopImage").value=s.image||"";
-$("shopVideo").value=s.video||"";
-$("shopActive").checked=s.active===true;
-
-$("formTitle").textContent="تعديل بيانات المحل";
-
-modal("shopModal");
-
+async function removeShop(s) {
+  if (!isAdmin || !confirm("هل تريد حذف " + (s.name || "هذا المحل") + " نهائياً؟")) return;
+  try {
+    await deleteDoc(doc(db, "shops", s.id));
+    alert("تم حذف المحل.");
+  } catch (error) {
+    console.error(error);
+    alert("تعذر الحذف. تحقق من قواعد Firestore.");
+  }
 }
 
-
-/* حفظ المحل */
-
-$("shopForm").onsubmit=async e=>{
-
-e.preventDefault();
-
-if(!isAdmin){
-alert("هذه الخاصية للمدير فقط.");
-return;
+$("search").addEventListener("input", render);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
-
-const data={
-
-name:$("shopName").value.trim(),
-category:$("shopCategory").value,
-phone:$("shopPhone").value.trim(),
-area:$("shopArea").value.trim()||"قرية العجائجة",
-description:$("shopDescription").value.trim(),
-image:safeUrl($("shopImage").value),
-video:safeUrl($("shopVideo").value),
-active:$("shopActive").checked,
-updatedAt:serverTimestamp()
-
-};
-
-try{
-
-const id=$("shopId").value;
-
-if(id){
-
-await updateDoc(doc(db,"shops",id),data);
-
-}else{
-
-await addDoc(collection(db,"shops"),{
-...data,
-createdAt:serverTimestamp()
-});
-
-}
-
-modal("shopModal",false);
-
-alert("تم حفظ المحل بنجاح.");
-
-}catch(error){
-
-console.error(error);
-alert("تعذر الحفظ. تحقق من صلاحيات المدير وقواعد Firestore.");
-
-}
-
-};
-
-
-/* حذف محل */
-
-async function removeShop(s){
-
-if(!isAdmin)return;
-
-if(!confirm("هل تريد حذف "+s.name+" نهائياً؟"))return;
-
-try{
-
-await deleteDoc(doc(db,"shops",s.id));
-
-alert("تم حذف المحل.");
-
-}catch(error){
-
-console.error(error);
-alert("تعذر الحذف.");
-
-}
-
-}
-
-
-/* البحث */
-
-$("search").addEventListener("input",render);
-
-
-/* تشغيل التطبيق */
-
-if("serviceWorker" in navigator){
-
-window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./sw.js").catch(console.error);
-});
-
-}
-
 </script>
-
 </body>
 </html>
