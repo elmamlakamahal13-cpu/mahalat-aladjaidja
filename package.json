@@ -1,0 +1,19 @@
+{
+  "name": "mahalat-aladjaidja",
+  "version": "1.0.0",
+  "private": true,
+  "description": "تطبيق محلات العجائجة",
+  "scripts": {
+    "build": "echo Web assets are ready",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

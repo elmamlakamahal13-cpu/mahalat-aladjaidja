@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isManager() {
+      return request.auth != null && request.auth.uid == '9peyck1o9lhdvJJfvyyITNRiKW22';
+    }
+    function shopIsPublic(shopId) {
+      return get(/databases/$(database)/documents/shops/$(shopId)).data.active == true;
+    }
+
+    match /shops/{shopId} {
+      allow read: if isManager() || resource.data.active == true;
+      allow create, update, delete: if isManager();
+
+      match /likes/{uid} {
+        allow read: if isManager() || shopIsPublic(shopId);
+        allow create: if shopIsPublic(shopId)
+          && request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if isManager() || shopIsPublic(shopId);
+        allow create: if shopIsPublic(shopId)
+          && request.auth != null
+          && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 500;
+        allow update: if false;
+        allow delete: if isManager();
+      }
+    }
+  }
+}

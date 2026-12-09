@@ -44,18 +44,23 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
 .field label{display:block;color:#e6d39e;font-size:13px;margin-bottom:5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .small{font-size:12px;color:#aaa;line-height:1.8}
+.social-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.social-actions a{font-size:12px}.community{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.community-title{color:var(--gold2);font-size:14px}.comment-list{margin-top:8px}.comment{background:#101010;border:1px solid #302817;border-radius:9px;padding:8px;margin:6px 0;font-size:13px;line-height:1.7}.comment small{color:#9f916e}.comment-form{display:flex;gap:6px;align-items:center}.comment-form input{margin:5px 0;min-width:0}.comment-form button{white-space:nowrap}
 .preview{display:none;max-width:100%;max-height:190px;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:10px}
 .progress{height:8px;background:#302a1b;border-radius:20px;overflow:hidden;margin-top:8px;display:none}
 .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a9812e,#f3dc91);transition:width .2s}
 [hidden]{display:none!important}
 @media(max-width:480px){.row{grid-template-columns:1fr}h1{font-size:25px}}
+
+
+
+.poster-header{padding:0;background:#050505;border:0;text-align:center;line-height:0}
+.home-poster{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;margin:0 auto;background:#050505}
+@media(min-width:700px){.home-poster{max-width:620px;max-height:760px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">✦</div>
-  <h1>محلات العجائجة</h1>
-  <p>دليلك إلى محلات قرية العجائجة<br>بلدية جبالة · دائرة ندرومة · تلمسان</p>
+<header class="poster-header">
+  <img class="home-poster" src="./assets/welcome-screen.png" alt="محلات العجائجة — دليل محلات قرية العجائجة" fetchpriority="high">
 </header>
 
 <main>
@@ -95,6 +100,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
         <div class="field"><label for="shopCategory">القسم *</label><select id="shopCategory" required></select></div>
         <div class="field"><label for="shopPhone">رقم الهاتف</label><input id="shopPhone" inputmode="tel" placeholder="06..."></div>
       </div>
+      <div class="row"><div class="field"><label for="shopWhatsapp">رقم واتساب (اختياري)</label><input id="shopWhatsapp" inputmode="tel" placeholder="213... أو 06..."></div><div class="field"><label for="shopFacebook">رابط صفحة فايسبوك (اختياري)</label><input id="shopFacebook" type="url" placeholder="https://facebook.com/..."></div></div>
       <div class="field"><label for="shopArea">العنوان</label><input id="shopArea" value="قرية العجائجة"></div>
       <div class="field"><label for="shopDescription">وصف المحل</label><textarea id="shopDescription" rows="3"></textarea></div>
 
@@ -127,8 +133,8 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getFirestore,collection,query,where,onSnapshot,addDoc,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,query,where,onSnapshot,addDoc,doc,updateDoc,deleteDoc,serverTimestamp,getDocs,orderBy,limit,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCSdv6Cz1PcKt0p8V80RowrJigw2UmLreg",
@@ -155,6 +161,7 @@ let selected = "الكل";
 let isAdmin = false;
 let unsubscribeShops = null;
 let editingShop = null;
+let anonymousReady = false;
 
 const statusBox = $("status");
 const container = $("shops");
@@ -236,6 +243,20 @@ function render() {
       call.textContent = "☎ اتصل بالمحل";
       actions.append(call);
     }
+    const waRaw = String(s.whatsapp || s.phone || "").replace(/[^0-9]/g, "");
+    if (s.whatsapp || s.phone) {
+      const waNumber = waRaw.startsWith("0") ? "213" + waRaw.slice(1) : waRaw;
+      if (waNumber.length >= 9) {
+        const wa = document.createElement("a"); wa.className = "btn secondary";
+        wa.href = "https://wa.me/" + waNumber; wa.target = "_blank"; wa.rel = "noopener";
+        wa.textContent = "واتساب"; actions.append(wa);
+      }
+    }
+    const fbUrl = safeUrl(s.facebook);
+    if (fbUrl && /facebook\.com|fb\.com/i.test(fbUrl)) {
+      const fb = document.createElement("a"); fb.className = "btn secondary"; fb.href = fbUrl;
+      fb.target = "_blank"; fb.rel = "noopener"; fb.textContent = "مراسلة فايسبوك"; actions.append(fb);
+    }
     const videoUrl = safeUrl(s.video);
     if (videoUrl) {
       const video = document.createElement("a");
@@ -258,9 +279,39 @@ function render() {
       actions.append(edit, remove);
     }
     body.append(actions);
+
+    const community = document.createElement("div"); community.className = "community";
+    const communityTitle = document.createElement("div"); communityTitle.className = "community-title"; communityTitle.textContent = "تقييمات الزبائن";
+    const likeRow = document.createElement("div"); likeRow.className = "actions";
+    const likeBtn = document.createElement("button"); likeBtn.className = "btn secondary"; likeBtn.textContent = "♥ إعجاب";
+    const likeCount = document.createElement("span"); likeCount.className = "meta"; likeCount.textContent = "جارٍ حساب الإعجابات…";
+    likeBtn.onclick = async () => {
+      try {
+        await ensureAnonymous();
+        const likeRef = doc(db, "shops", s.id, "likes", auth.currentUser.uid);
+        await runTransaction(db, async tx => { const snap = await tx.get(likeRef); if (snap.exists()) throw new Error("لقد سجلت إعجابك بهذا المحل من قبل."); tx.set(likeRef, {uid:auth.currentUser.uid, createdAt:serverTimestamp()}); });
+        likeBtn.disabled = true; likeBtn.textContent = "♥ أعجبك"; await refreshLikes();
+      } catch(err) { alert(err.message || "تعذر تسجيل الإعجاب."); }
+    };
+    async function refreshLikes(){ try { const snap=await getDocs(collection(db,"shops",s.id,"likes")); likeCount.textContent=`♥ ${snap.size} إعجاب`; const mine=auth.currentUser && snap.docs.some(d=>d.id===auth.currentUser.uid); if(mine){likeBtn.disabled=true;likeBtn.textContent="♥ أعجبك";} } catch {likeCount.textContent="";} }
+    likeRow.append(likeBtn,likeCount); community.append(communityTitle,likeRow);
+    const commentsBox = document.createElement("div"); commentsBox.className="comment-list";
+    const commentForm = document.createElement("div"); commentForm.className="comment-form";
+    const commentInput=document.createElement("input"); commentInput.type="text"; commentInput.maxLength=500; commentInput.placeholder="اكتب تعليقاً محترماً...";
+    const commentSend=document.createElement("button"); commentSend.className="btn"; commentSend.textContent="إرسال";
+    commentSend.onclick=async()=>{ const value=commentInput.value.trim(); if(!value)return; if(value.length<2){alert("اكتب تعليقاً أطول قليلاً.");return;} commentSend.disabled=true; try{await ensureAnonymous(); await addDoc(collection(db,"shops",s.id,"comments"),{uid:auth.currentUser.uid,text:value,createdAt:serverTimestamp()});commentInput.value="";await refreshComments();}catch(err){console.error(err);alert("تعذر إرسال التعليق. تحقق من قواعد Firestore.");}finally{commentSend.disabled=false;} };
+    commentForm.append(commentInput,commentSend); community.append(commentsBox,commentForm);
+    async function refreshComments(){ try{const snap=await getDocs(query(collection(db,"shops",s.id,"comments"),orderBy("createdAt","desc"),limit(5)));commentsBox.replaceChildren();snap.forEach(d=>{const v=d.data();const item=document.createElement("div");item.className="comment";const txt=document.createElement("div");txt.textContent=v.text||"";const meta=document.createElement("small");meta.textContent="زائر";item.append(txt,meta);if(isAdmin){const del=document.createElement("button");del.className="btn danger";del.textContent="حذف التعليق";del.onclick=async()=>{if(confirm("حذف هذا التعليق؟")){try{await deleteDoc(doc(db,"shops",s.id,"comments",d.id));refreshComments();}catch{alert("تعذر حذف التعليق.");}}};item.append(del);}commentsBox.append(item);});}catch(err){console.warn(err);} }
+    refreshLikes(); refreshComments();
+    body.append(community);
     card.append(body);
     container.append(card);
   });
+}
+
+async function ensureAnonymous(){
+  if (auth.currentUser) return auth.currentUser;
+  const result=await signInAnonymously(auth); return result.user;
 }
 
 function loadShops() {
@@ -300,10 +351,12 @@ $("logoutBtn").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
   isAdmin = !!user && user.uid === ADMIN_UID;
+  anonymousReady = !!user;
   $("addBtn").hidden = !isAdmin;
   $("logoutBtn").hidden = !isAdmin;
   $("loginBtn").hidden = isAdmin;
   loadShops();
+  if (!user) signInAnonymously(auth).catch(err => console.warn("Anonymous auth is not enabled:",err));
 });
 
 function resetFileInputs() {
@@ -327,6 +380,7 @@ $("addBtn").onclick = () => {
   $("shopForm").reset();
   $("shopId").value = "";
   $("shopArea").value = "قرية العجائجة";
+  $("shopWhatsapp").value = ""; $("shopFacebook").value = "";
   $("shopActive").checked = true;
   $("formTitle").textContent = "إضافة محل جديد";
   resetFileInputs();
@@ -339,6 +393,8 @@ function openEdit(s) {
   $("shopName").value = s.name || "";
   $("shopCategory").value = s.category || categories[1];
   $("shopPhone").value = s.phone || "";
+  $("shopWhatsapp").value = s.whatsapp || "";
+  $("shopFacebook").value = s.facebook || "";
   $("shopArea").value = s.area || "قرية العجائجة";
   $("shopDescription").value = s.description || "";
   $("shopImage").value = s.image || "";
@@ -408,6 +464,8 @@ $("shopForm").onsubmit = async e => {
       name: $("shopName").value.trim(),
       category: $("shopCategory").value,
       phone: $("shopPhone").value.trim(),
+      whatsapp: $("shopWhatsapp").value.trim(),
+      facebook: safeUrl($("shopFacebook").value.trim()),
       area: $("shopArea").value.trim() || "قرية العجائجة",
       description: $("shopDescription").value.trim(),
       image: imageUrl,
@@ -449,6 +507,7 @@ $("search").addEventListener("input", render);
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+
 </script>
 </body>
 </html>
