@@ -22,6 +22,10 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
+      - name: Prepare new app icon
+        run: |
+          mkdir -p assets
+          cp icon.png assets/icon.png
       - name: Add Android and generate app icons
         run: |
           npx cap add android
