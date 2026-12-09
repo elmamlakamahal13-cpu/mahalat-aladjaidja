@@ -3,8 +3,7 @@ name: Build Android APK
 'on':
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -12,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,32 +19,36 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22'
 
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '17'
 
-      - name: Prepare project
+      - name: Extract complete application
         run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          mkdir -p www
-          cp index.html www/index.html
-          echo '{"appId":"dz.mahalat.aladjaidja","appName":"محلات العجائجة","webDir":"www"}' > capacitor.config.json
+          unzip -q mahalat-aladjaidja-complete-updated.zip -d source
 
-      - name: Build APK
+      - name: Install dependencies
+        working-directory: source/mahalat-aladjaidja-release-build
+        run: npm install
+
+      - name: Generate Android project
+        working-directory: source/mahalat-aladjaidja-release-build
         run: |
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+
+      - name: Build APK
+        working-directory: source/mahalat-aladjaidja-release-build/android
+        run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mahalat-aladjaidja-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: source/mahalat-aladjaidja-release-build/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
