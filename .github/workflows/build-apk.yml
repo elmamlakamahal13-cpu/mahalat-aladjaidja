@@ -1,96 +1,66 @@
 name: Build Android APK
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+'on':
+workflow_dispatch:
+push:
+branches:
+- main
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Download repository
-        uses: actions/checkout@v4
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: '22'
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Java 21
+    uses: actions/setup-java@v5
+    with:
+      distribution: temurin
+      java-version: '21'
 
-      - name: Extract application project
-        run: |
-          if [ ! -f "mahalat-aladjaidja-release-build.zip" ]; then
-            echo "ERROR: Project ZIP file was not found."
-            exit 1
-          fi
+  - name: Check Java
+    run: |
+      java -version
+      javac -version
 
-          mkdir -p source
-          unzip -q mahalat-aladjaidja-release-build.zip -d source
+  - name: Locate project ZIP
+    run: |
+      find . -maxdepth 2 -name "*.zip"
 
-          echo "Extracted project files:"
-          find source -maxdepth 3 -type f | head -80
+  - name: Extract project
+    run: |
+      unzip -q mahalat-aladjaidja-complete-updated.zip -d source
+      find source -name package.json
 
-      - name: Find application directory
-        run: |
-          PACKAGE_FILE=$(find source -type f \
-            -name package.json \
-            -not -path '*/node_modules/*' \
-            | head -n 1)
+  - name: Install dependencies
+    working-directory: source/mahalat-aladjaidja-release-build
+    run: npm install
 
-          if [ -z "$PACKAGE_FILE" ]; then
-            echo "ERROR: package.json was not found inside the ZIP."
-            echo "The ZIP may not contain the complete application source."
-            exit 1
-          fi
+  - name: Prepare Android
+    working-directory: source/mahalat-aladjaidja-release-build
+    run: |
+      npx cap add android
+      npx cap sync android
 
-          PROJECT_DIR=$(dirname "$PACKAGE_FILE")
+  - name: Build APK
+    working-directory: source/mahalat-aladjaidja-release-build/android
+    run: |
+      chmod +x gradlew
+      ./gradlew assembleDebug
 
-          if [ ! -f "$PROJECT_DIR/capacitor.config.json" ] && \
-             [ ! -f "$PROJECT_DIR/capacitor.config.ts" ] && \
-             [ ! -f "$PROJECT_DIR/capacitor.config.js" ]; then
-            echo "ERROR: Capacitor configuration was not found."
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          echo "Application directory: $PROJECT_DIR"
-
-      - name: Install dependencies
-        run: |
-          cd "$PROJECT_DIR"
-          npm install
-
-      - name: Prepare Android project
-        run: |
-          cd "$PROJECT_DIR"
-
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-
-          npx cap sync android
-
-      - name: Build Android APK
-        run: |
-          cd "$PROJECT_DIR/android"
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: mahalat-aladjaidja-apk
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: mahalat-aladjaidja-apk
+      path: source/mahalat-aladjaidja-release-build/android/app/build/outputs/apk/debug/app-debug.apk
+      if-no-files-found: error
