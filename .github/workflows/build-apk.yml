@@ -33,16 +33,24 @@ jobs:
         run: |
           mkdir -p source
           unzip -q mahalat-aladjaidja-release-build.zip -d source
-          find source -name package.json
 
       - name: Install dependencies
         working-directory: source/mahalat-aladjaidja-release-build
-        run: npm install
+        run: |
+          npm install
+          npm install --save-dev @capacitor/assets@3.0.5
 
-      - name: Prepare Android
+      - name: Install new golden icon
+        working-directory: source/mahalat-aladjaidja-release-build
+        run: |
+          mkdir -p assets
+          cp "$GITHUB_WORKSPACE/icon.png" assets/icon.png
+
+      - name: Prepare Android icons
         working-directory: source/mahalat-aladjaidja-release-build
         run: |
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build APK
